@@ -1,0 +1,14 @@
+# Maven-Build
+target/
+
+# IntelliJ (eigene Build-Ausgabe und persönliche Einstellungen)
+out/
+.idea/workspace.xml
+.idea/shelf/
+
+# SQLite-Datenbank (wird beim ersten Start automatisch erzeugt)
+*.db
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
