@@ -1,5 +1,6 @@
 package de.lifestats.app;
 
+import de.lifestats.dao.Database;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -16,6 +17,8 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
+        Database.init();
+
         Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/Login.fxml")));
         Scene scene = new Scene(root);
         stage.setScene(scene);
