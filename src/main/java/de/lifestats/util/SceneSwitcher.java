@@ -16,11 +16,14 @@ public final class SceneSwitcher {
     /**
      * @param anyNodeOnScreen any control of the current screen (e.g. a button), used to find the window
      * @param fxmlPath        e.g. "/fxml/Home.fxml"
+     * @return the controller of the new screen, so you can pass data to it
      */
-    public static void switchTo(Node anyNodeOnScreen, String fxmlPath) throws IOException {
-        Parent root = FXMLLoader.load(Objects.requireNonNull(SceneSwitcher.class.getResource(fxmlPath)));
+    public static <T> T switchTo(Node anyNodeOnScreen, String fxmlPath) throws IOException {
+        FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(SceneSwitcher.class.getResource(fxmlPath)));
+        Parent root = loader.load();
         Stage stage = (Stage) anyNodeOnScreen.getScene().getWindow();
         stage.getScene().setRoot(root);
         stage.sizeToScene();
+        return loader.getController();
     }
 }

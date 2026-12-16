@@ -12,3 +12,6 @@ out/
 # Betriebssystem
 .DS_Store
 Thumbs.db
+
+### Mail login (contains your Gmail app password, never commit it) ###
+mail.properties

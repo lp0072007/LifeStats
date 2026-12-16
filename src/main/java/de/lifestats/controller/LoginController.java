@@ -3,6 +3,7 @@ package de.lifestats.controller;
 import de.lifestats.model.User;
 import de.lifestats.service.AuthException;
 import de.lifestats.service.AuthService;
+import de.lifestats.service.NotVerifiedException;
 import de.lifestats.util.SceneSwitcher;
 import de.lifestats.util.Session;
 import javafx.fxml.FXML;
@@ -48,14 +49,20 @@ public class LoginController {
         try {
             if (registerMode) {
                 authService.register(email, password);
-                // Registered: go back to login mode with the email already filled in
-                registerMode = false;
-                updateMode();
-                showSuccess("Account created. You can log in now.");
+                // Account created and code sent: go to the verify screen
+                openVerifyScreen(email);
             } else {
                 User user = authService.login(email, password);
                 Session.login(user);
                 SceneSwitcher.switchTo(submitButton, "/fxml/Home.fxml");
+            }
+        } catch (NotVerifiedException e) {
+            // Right password but email not verified yet: send a fresh code
+            try {
+                authService.sendNewCode(email);
+                openVerifyScreen(email);
+            } catch (AuthException | SQLException | IOException ex) {
+                showError(ex.getMessage());
             }
         } catch (AuthException e) {
             showError(e.getMessage());
@@ -66,6 +73,18 @@ public class LoginController {
             e.printStackTrace();
             showError("Could not open the next screen.");
         }
+    }
+
+    private void openVerifyScreen(String email) throws IOException {
+        VerifyController verify = SceneSwitcher.switchTo(submitButton, "/fxml/Verify.fxml");
+        verify.setEmail(email);
+    }
+
+    /** Called by the verify screen after a successful verification. */
+    public void showVerified(String email) {
+        emailField.setText(email);
+        showSuccess("Email verified. You can log in now.");
+        passwordField.requestFocus();
     }
 
     private void updateMode() {
