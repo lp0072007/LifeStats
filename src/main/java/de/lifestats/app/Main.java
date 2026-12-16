@@ -36,6 +36,7 @@ public class Main extends Application {
 
         Parent root = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/Login.fxml")));
         Scene scene = new Scene(root);
+        stage.setTitle("LifeStats");
         stage.setScene(scene);
         stage.show();
 
