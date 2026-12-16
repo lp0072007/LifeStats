@@ -61,6 +61,15 @@ public class Database {
                 )
                 """);
 
+            // Columns for email verification. Added separately, so a users table
+            // that already exists from an earlier start also gets them.
+            addColumnIfMissing(connection, "users", "verified",
+                    "BOOLEAN NOT NULL DEFAULT FALSE");
+            addColumnIfMissing(connection, "users", "verification_code",
+                    "VARCHAR(6) NULL");
+            addColumnIfMissing(connection, "users", "code_expires_at",
+                    "DATETIME NULL");
+
             // Create the variables table: things a user tracks, e.g. "Sleep" or "Steps".
             // user_id points to users.id (foreign key). If a user is deleted,
             // their variables are deleted too (ON DELETE CASCADE).
@@ -85,6 +94,20 @@ public class Database {
                     FOREIGN KEY (variable_id) REFERENCES variables(id) ON DELETE CASCADE
                 )
                 """);
+        }
+    }
+
+    private static void addColumnIfMissing(Connection connection, String table,
+                                           String column, String definition) throws SQLException {
+        // DatabaseMetaData tells us which columns a table already has
+        try (ResultSet columns = connection.getMetaData()
+                .getColumns(DB_NAME, null, table, column)) {
+            if (columns.next()) {
+                return; // column already exists
+            }
+        }
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
         }
     }
 }
