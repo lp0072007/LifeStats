@@ -3,7 +3,9 @@ package de.lifestats.dao;
 import java.sql.*;
 
 public class Database {
-    private static final String URL = "jdbc:mysql://localhost:3306/lifestats";
+    private static final String SERVER_URL = "jdbc:mysql://localhost:3306/";
+    private static final String DB_NAME = "lifestats";
+    private static final String URL = SERVER_URL + DB_NAME;
     private static final String USER = "root";
     private static final String PASSWORD = "";
 
@@ -12,7 +14,17 @@ public class Database {
     }
 
     public static void init() throws SQLException {
-        // Get a connection and a Statement; both are closed automatically at the end
+        // Step 1: connect to the MySQL server itself (no database in the URL)
+        // and create the "lifestats" database if it doesn't exist yet.
+        // Without this, connecting to URL fails with "Unknown database 'lifestats'".
+        try (Connection connection = DriverManager.getConnection(SERVER_URL, USER, PASSWORD);
+             Statement statement = connection.createStatement()) {
+            statement.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DB_NAME
+                    + " CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        }
+
+        // Step 2: connect to the lifestats database and create the tables.
+        // Connection and Statement are closed automatically at the end.
         try (Connection connection = getConnection();
              Statement statement = connection.createStatement()) {
 
